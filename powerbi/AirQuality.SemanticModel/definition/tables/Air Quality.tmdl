@@ -20,7 +20,7 @@ table 'Air Quality'
 		summarizeBy: none
 		sourceColumn: Hour
 
-	column PM2.5
+	column 'PM2.5'
 		dataType: double
 		isHidden
 		formatString: 0.0

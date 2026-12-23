@@ -8,6 +8,7 @@ Claude, an AI assistant, drafted the first version of this project: the Power Qu
 | --- | --- | --- |
 | One query chose between the API and the CSV and read both sources itself | Power Query's privacy firewall doesn't allow a query to read a source and reference other queries | Split into `ApiRows`, `SnapshotRows` and `Air Quality` |
 | Slicers were 62 pixels high | Microsoft's report checker warned that their headers could be cut off | Raised to 76 pixels |
+| The measures table was called `Measures` | Power BI Desktop refused to open the report, because that name is reserved. The library and schema checks had not caught it. Arjun found it by opening the file | Renamed to `Key Measures`, with a test for the reserved name |
 | Chart headline said "early afternoon" is cleanest | The data says 15:00 | Headline now names the hour |
 
 ## How it was checked

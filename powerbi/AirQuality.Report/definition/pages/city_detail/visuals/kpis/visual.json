@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Average PM2.5"
                 }
               },
-              "queryRef": "Measures.Average PM2.5",
+              "queryRef": "Key Measures.Average PM2.5",
               "nativeQueryRef": "Average PM2.5",
               "displayName": "Average PM2.5, µg/m³"
             },
@@ -35,13 +35,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "% Working Hours Above Limit"
                 }
               },
-              "queryRef": "Measures.% Working Hours Above Limit",
+              "queryRef": "Key Measures.% Working Hours Above Limit",
               "nativeQueryRef": "% Working Hours Above Limit",
               "displayName": "Working hours above limit"
             },
@@ -50,13 +50,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Drop From Worst To Cleanest"
                 }
               },
-              "queryRef": "Measures.Drop From Worst To Cleanest",
+              "queryRef": "Key Measures.Drop From Worst To Cleanest",
               "nativeQueryRef": "Drop From Worst To Cleanest",
               "displayName": "Drop, worst to cleanest hour"
             },
@@ -65,13 +65,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Data Completeness"
                 }
               },
-              "queryRef": "Measures.Data Completeness",
+              "queryRef": "Key Measures.Data Completeness",
               "nativeQueryRef": "Data Completeness",
               "displayName": "Data received"
             }

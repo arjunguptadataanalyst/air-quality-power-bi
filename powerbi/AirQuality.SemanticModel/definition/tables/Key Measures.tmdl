@@ -1,5 +1,5 @@
 /// Holds the measures and no data.
-table Measures
+table 'Key Measures'
 
 	/// Average PM2.5 in µg/m³. Missing hours are skipped.
 	measure 'Average PM2.5' =
@@ -144,15 +144,15 @@ table Measures
 
 	/// Cell colour for the heatmap. Darker means more PM2.5. The steps follow India's air quality index bands.
 	measure 'Heatmap Colour' =
-			VAR Value = [Average PM2.5]
+			VAR CellValue = [Average PM2.5]
 			RETURN
 				SWITCH(
 					TRUE(),
-					ISBLANK(Value), BLANK(),
-					Value <= 30, "#EAF3FE",
-					Value <= 60, "#B6D5F8",
-					Value <= 90, "#6AABF1",
-					Value <= 120, "#2370CD",
+					ISBLANK(CellValue), BLANK(),
+					CellValue <= 30, "#EAF3FE",
+					CellValue <= 60, "#B6D5F8",
+					CellValue <= 90, "#6AABF1",
+					CellValue <= 120, "#2370CD",
 					"#0E3D7E"
 				)
 		isHidden
@@ -168,7 +168,7 @@ table Measures
 		summarizeBy: none
 		sourceColumn: Placeholder
 
-	partition Measures = m
+	partition 'Key Measures' = m
 		mode: import
 		source =
 				#table(type table [Placeholder = text], {})

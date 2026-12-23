@@ -39,13 +39,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "% Working Hours Above Limit"
                 }
               },
-              "queryRef": "Measures.% Working Hours Above Limit",
+              "queryRef": "Key Measures.% Working Hours Above Limit",
               "nativeQueryRef": "% Working Hours Above Limit"
             }
           ]
@@ -58,7 +58,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Measures"
+                    "Entity": "Key Measures"
                   }
                 },
                 "Property": "% Working Hours Above Limit"

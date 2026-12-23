@@ -6,7 +6,7 @@ A Power BI report that calls a public API and shows which working hours have the
 
 *This chart is drawn in Python from the saved data. It is not a screenshot of the Power BI report.*
 
-> **Status:** the report files pass Microsoft's schemas and the model loads in Microsoft's Tabular Object Model library. The report has not been opened in Power BI Desktop yet, so its look and its DAX results are still to be checked against the table below.
+> **Status:** the report files pass Microsoft's schemas and the model loads in Microsoft's Tabular Object Model library. The first attempt to open it in Power BI Desktop failed on a reserved table name, which is now fixed. Its look and its DAX results are still to be checked against the table below.
 
 ## Findings, December 2025 to November 2026
 
@@ -49,7 +49,7 @@ The model is a star schema. `Air Quality` has one row per city per hour and link
 | File | Purpose |
 | --- | --- |
 | [expressions.tmdl](powerbi/AirQuality.SemanticModel/definition/expressions.tmdl) | Parameters and the API function in Power Query |
-| [Measures.tmdl](powerbi/AirQuality.SemanticModel/definition/tables/Measures.tmdl) | All DAX measures |
+| [Key Measures.tmdl](powerbi/AirQuality.SemanticModel/definition/tables/Key%20Measures.tmdl) | All DAX measures |
 | [download_snapshot.py](python/download_snapshot.py) | Saves the API data to CSV |
 | [kpis.py](python/kpis.py) | Recalculates the main figures in pandas |
 | [docs/design.md](docs/design.md) | Who the report is for and why each chart was chosen |

@@ -58,13 +58,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Key Measures"
                     }
                   },
                   "Property": "Average PM2.5"
                 }
               },
-              "queryRef": "Measures.Average PM2.5",
+              "queryRef": "Key Measures.Average PM2.5",
               "nativeQueryRef": "Average PM2.5"
             }
           ]
@@ -93,7 +93,7 @@
                     "Measure": {
                       "Expression": {
                         "SourceRef": {
-                          "Entity": "Measures"
+                          "Entity": "Key Measures"
                         }
                       },
                       "Property": "Heatmap Colour"
@@ -109,7 +109,7 @@
                     "Measure": {
                       "Expression": {
                         "SourceRef": {
-                          "Entity": "Measures"
+                          "Entity": "Key Measures"
                         }
                       },
                       "Property": "Heatmap Text Colour"
@@ -127,7 +127,7 @@
                 }
               }
             ],
-            "metadata": "Measures.Average PM2.5"
+            "metadata": "Key Measures.Average PM2.5"
           }
         }
       ],

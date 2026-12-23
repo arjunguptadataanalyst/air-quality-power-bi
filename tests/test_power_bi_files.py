@@ -49,10 +49,10 @@ def test_every_field_in_a_visual_exists_in_the_model():
 
 def test_every_reference_in_the_dax_exists():
     fields, dax = read_model()
-    assert len(dax) == len(fields["Measures"]) - 1  # all measures parsed; one placeholder column
+    assert len(dax) == len(fields["Key Measures"]) - 1  # all measures parsed; one placeholder column
     for name, body in dax.items():
         for quoted, plain, field in re.findall(r"(?:'([^']+)'|\b([A-Za-z]+))?\[([^\]@]+)\]", body):
-            table = quoted or plain or "Measures"
+            table = quoted or plain or "Key Measures"
             assert field in fields.get(table, set()), f"{name}: {table}[{field}]"
 
 
@@ -61,3 +61,9 @@ def test_power_bi_and_python_use_the_same_cities():
     in_model = re.findall(r'\{(\d+), "([^"]+)", "([^"]+)", ([\d.]+), ([\d.]+)\}', text)
     with open(DATA / "cities.csv", newline="", encoding="utf-8") as f:
         assert in_model == [tuple(row) for row in list(csv.reader(f))[1:]]
+
+
+def test_no_table_uses_the_reserved_name_measures():
+    # Power BI Desktop refuses to open a model with a table called "Measures".
+    fields, _ = read_model()
+    assert "measures" not in {table.lower() for table in fields}

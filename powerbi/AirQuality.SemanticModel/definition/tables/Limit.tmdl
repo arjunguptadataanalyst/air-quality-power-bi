@@ -12,4 +12,4 @@ table Limit
 	partition Limit = m
 		mode: import
 		source =
-				#table(type table [PM2.5 Limit = Int64.Type], {{30}, {60}, {90}, {120}})
+				#table(type table [#"PM2.5 Limit" = Int64.Type], {{30}, {60}, {90}, {120}})
