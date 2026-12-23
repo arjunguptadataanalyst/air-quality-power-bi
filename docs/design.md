@@ -16,7 +16,7 @@ Someone who schedules outdoor work, such as a facilities or site manager. They h
 
 | Element | Why this one |
 | --- | --- |
-| One-sentence summary | Answers the question before any chart is read. |
+| One-sentence summary | Answers the question before any chart is read. It says so when timing hardly matters, and when even the cleanest hour is above the limit. |
 | Four figures | Average, share above the limit, the gain from moving work, and data completeness. The last one tells the reader whether to trust the rest. |
 | Heatmap, month by hour | Shows that the best hour changes with the season. One blue scale, because the values run from low to high. Numbers stay in the cells so colour is never the only signal. |
 

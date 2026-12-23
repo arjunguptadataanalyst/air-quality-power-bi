@@ -38,7 +38,7 @@ def main() -> None:
     fig.text(0.01, 0.915, "Average PM2.5 in µg/m³, Dec 2025 to Nov 2026. Dot: cleanest working hour. "
              "Grey band: working hours. Dashed line: 60 µg/m³.", color="#666666", fontsize=9)
     fig.tight_layout(rect=(0, 0, 1, 0.92))
-    fig.savefig(DATA.parent / "docs" / "hourly_pattern.png", dpi=150)
+    fig.savefig(DATA.parent / "docs" / "india-pm25-by-hour-six-cities.png", dpi=150)
 
 
 if __name__ == "__main__":
