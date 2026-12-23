@@ -1,0 +1,33 @@
+/// One row per day between StartDate and EndDate.
+table Date
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd MMM yyyy
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Sort'
+
+	column 'Month Sort'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Month Sort
+
+	partition Date = m
+		mode: import
+		source =
+				let
+					Days = List.Dates(StartDate, Duration.Days(EndDate - StartDate) + 1, #duration(1, 0, 0, 0)),
+					DateColumn = Table.FromColumns({Days}, type table [Date = date]),
+					Month = Table.AddColumn(DateColumn, "Month", each Date.ToText([Date], [Format = "MMM yyyy", Culture = "en-US"]), type text),
+					MonthSort = Table.AddColumn(Month, "Month Sort", each Date.Year([Date]) * 100 + Date.Month([Date]), Int64.Type)
+				in
+					MonthSort

@@ -1,0 +1,50 @@
+/// One row per city per hour.
+table 'Air Quality'
+
+	column 'City ID'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: City ID
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd MMM yyyy
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Hour
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Hour
+
+	column PM2.5
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: PM2.5
+
+	column PM10
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: PM10
+
+	partition 'Air Quality' = m
+		mode: import
+		source =
+				let
+					// Power Query only runs the query that is chosen here.
+					Source = if DataSource = "API" then ApiRows else SnapshotRows,
+					// A timestamp looks like 2025-12-01T06:00. Split it into a date and an hour.
+					AddDate = Table.AddColumn(Source, "Date", each Date.FromText(Text.Start([Timestamp], 10), [Format = "yyyy-MM-dd", Culture = "en-US"]), type date),
+					AddHour = Table.AddColumn(AddDate, "Hour", each Number.FromText(Text.Middle([Timestamp], 11, 2)), Int64.Type),
+					Typed = Table.TransformColumnTypes(AddHour, {{"City ID", Int64.Type}, {"PM2.5", type number}, {"PM10", type number}}, "en-US"),
+					// Missing readings stay as null. AVERAGE and COUNT skip them, and Data Completeness shows them.
+					Final = Table.SelectColumns(Typed, {"City ID", "Date", "Hour", "PM2.5", "PM10"})
+				in
+					Final

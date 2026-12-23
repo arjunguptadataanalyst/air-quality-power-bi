@@ -1,0 +1,11 @@
+relationship AirQuality_City
+	fromColumn: 'Air Quality'.'City ID'
+	toColumn: City.'City ID'
+
+relationship AirQuality_Date
+	fromColumn: 'Air Quality'.Date
+	toColumn: Date.Date
+
+relationship AirQuality_Hour
+	fromColumn: 'Air Quality'.Hour
+	toColumn: Hour.Hour

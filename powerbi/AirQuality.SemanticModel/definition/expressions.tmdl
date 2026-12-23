@@ -1,0 +1,66 @@
+/// Where the rows come from. "API" calls Open-Meteo. "Snapshot" reads the CSV in the data folder.
+expression DataSource = "API" meta [IsParameterQuery=true, List={"API", "Snapshot"}, DefaultValue="API", Type="Text", IsParameterQueryRequired=true]
+
+/// Full path to data\air_quality_hourly.csv on this computer. Only used when DataSource is "Snapshot".
+expression SnapshotFile = "C:\air-quality-power-bi\data\air_quality_hourly.csv" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+/// First day to load.
+expression StartDate = #date(2025, 12, 1) meta [IsParameterQuery=true, Type="Date", IsParameterQueryRequired=true]
+
+/// Last day to load.
+expression EndDate = #date(2026, 11, 30) meta [IsParameterQuery=true, Type="Date", IsParameterQueryRequired=true]
+
+/// Calls the Open-Meteo air quality API for one city and returns one row per hour.
+expression GetCityHours =
+		(latitude as number, longitude as number) as table =>
+		let
+			// The base address stays fixed and everything that changes goes in Query,
+			// so that Power BI can recognise the source when it refreshes.
+			Response = Web.Contents(
+				"https://air-quality-api.open-meteo.com",
+				[
+					RelativePath = "v1/air-quality",
+					Query = [
+						latitude = Number.ToText(latitude, "0.00", "en-US"),
+						longitude = Number.ToText(longitude, "0.00", "en-US"),
+						hourly = "pm2_5,pm10",
+						start_date = Date.ToText(StartDate, [Format = "yyyy-MM-dd", Culture = "en-US"]),
+						end_date = Date.ToText(EndDate, [Format = "yyyy-MM-dd", Culture = "en-US"]),
+						timezone = "Asia/Kolkata"
+					],
+					ManualStatusHandling = {400}
+				]
+			),
+			Status = Value.Metadata(Response)[Response.Status],
+			Json = Json.Document(Response),
+			// On a bad request the API explains the problem in "reason". Show that text to the user.
+			Hourly =
+				if Status = 400 then
+					error Error.Record("Open-Meteo refused the request", Json[reason])
+				else
+					Json[hourly],
+			// The API sends one list per field. Table.FromColumns lines them up as columns.
+			Rows = Table.FromColumns(
+				{Hourly[time], Hourly[pm2_5], Hourly[pm10]},
+				{"Timestamp", "PM2.5", "PM10"}
+			)
+		in
+			Rows
+
+/// All cities from the API: call GetCityHours once per city, then stack the results.
+expression ApiRows =
+		let
+			Calls = Table.AddColumn(City, "Rows", each GetCityHours([Latitude], [Longitude])),
+			Small = Table.SelectColumns(Calls, {"City ID", "Rows"}),
+			Expanded = Table.ExpandTableColumn(Small, "Rows", {"Timestamp", "PM2.5", "PM10"})
+		in
+			Expanded
+
+/// The same columns from the saved CSV, for working offline.
+expression SnapshotRows =
+		let
+			Csv = Csv.Document(File.Contents(SnapshotFile), [Delimiter = ",", Encoding = 65001]),
+			Headers = Table.PromoteHeaders(Csv, [PromoteAllScalars = true]),
+			Renamed = Table.RenameColumns(Headers, {{"city_id", "City ID"}, {"timestamp", "Timestamp"}, {"pm2_5", "PM2.5"}, {"pm10", "PM10"}})
+		in
+			Renamed

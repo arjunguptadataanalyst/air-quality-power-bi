@@ -1,0 +1,15 @@
+/// Choices for the PM2.5 limit slicer. It has no relationship, so it never filters the data by itself.
+/// The values are the upper ends of the Good, Satisfactory, Moderate and Poor bands in India's air quality index.
+table Limit
+
+	column 'PM2.5 Limit'
+		dataType: int64
+		isKey
+		formatString: 0 "µg/m³"
+		summarizeBy: none
+		sourceColumn: PM2.5 Limit
+
+	partition Limit = m
+		mode: import
+		source =
+				#table(type table [PM2.5 Limit = Int64.Type], {{30}, {60}, {90}, {120}})

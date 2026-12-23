@@ -1,0 +1,26 @@
+# AI log
+
+Claude, an AI assistant, drafted the first version of this project: the Power Query, DAX, report files, Python, tests and documents. This log records what was wrong along the way and how the work was checked.
+
+## Corrected while building
+
+| First draft | Problem | Fix |
+| --- | --- | --- |
+| One query chose between the API and the CSV and read both sources itself | Power Query's privacy firewall doesn't allow a query to read a source and reference other queries | Split into `ApiRows`, `SnapshotRows` and `Air Quality` |
+| Slicers were 62 pixels high | Microsoft's report checker warned that their headers could be cut off | Raised to 76 pixels |
+| Chart headline said "early afternoon" is cleanest | The data says 15:00 | Headline now names the hour |
+
+## How it was checked
+
+| Part | Check | Result |
+| --- | --- | --- |
+| Data | Every city has all 8,760 hours, with no duplicates or gaps | Passed |
+| Main figures | Recalculated in pandas, with small examples worked out by hand | Passed |
+| Data model | Loaded in Microsoft's Tabular Object Model library | No errors |
+| Power Query | Parsed with Microsoft's Power Query parser. This checks grammar only | No errors |
+| Report files | Checked against Microsoft's published JSON schemas | No errors |
+| DAX results and page layout | Open in Power BI Desktop, refresh and compare with `expected_kpis.csv` | **Not done yet** |
+
+## Checked by Arjun
+
+To be filled in after opening the report: what was compared, what was wrong, and what was changed.

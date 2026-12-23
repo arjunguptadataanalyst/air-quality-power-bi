@@ -1,0 +1,29 @@
+/// The 24 hours of the day. Working hours are the hours starting 06:00 to 21:00.
+table Hour
+
+	column Hour
+		dataType: int64
+		isKey
+		summarizeBy: none
+		sourceColumn: Hour
+
+	column 'Hour Label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Hour Label
+		sortByColumn: Hour
+
+	column 'Is Working Hour'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: Is Working Hour
+
+	partition Hour = m
+		mode: import
+		source =
+				let
+					Hours = Table.FromColumns({{0..23}}, type table [Hour = Int64.Type]),
+					Label = Table.AddColumn(Hours, "Hour Label", each Number.ToText([Hour], "00") & ":00", type text),
+					Working = Table.AddColumn(Label, "Is Working Hour", each [Hour] >= 6 and [Hour] <= 21, type logical)
+				in
+					Working

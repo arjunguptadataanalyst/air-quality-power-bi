@@ -1,0 +1,3 @@
+* text=auto
+*.tmdl text eol=crlf
+*.csv text eol=lf

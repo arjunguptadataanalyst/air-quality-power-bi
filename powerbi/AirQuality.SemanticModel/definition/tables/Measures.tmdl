@@ -1,0 +1,174 @@
+/// Holds the measures and no data.
+table Measures
+
+	/// Average PM2.5 in µg/m³. Missing hours are skipped.
+	measure 'Average PM2.5' =
+			AVERAGE('Air Quality'[PM2.5])
+		formatString: 0.0
+
+	/// The limit picked in the slicer. Falls back to 60, India's 24-hour standard, when nothing or more than one is picked.
+	measure 'Selected Limit' =
+			SELECTEDVALUE(Limit[PM2.5 Limit], 60)
+		formatString: 0 "µg/m³"
+
+	/// Number of city-hours that have a PM2.5 value.
+	measure 'Hours With Data' =
+			COUNT('Air Quality'[PM2.5])
+		formatString: #,0
+
+	/// Number of city-hours over the selected limit.
+	measure 'Hours Above Limit' =
+			VAR LimitValue = [Selected Limit]
+			VAR HoursOver =
+				COUNTROWS(FILTER('Air Quality', 'Air Quality'[PM2.5] > LimitValue))
+			RETURN
+				IF([Hours With Data] > 0, COALESCE(HoursOver, 0))
+		formatString: #,0
+
+	/// Share of hours over the selected limit.
+	measure '% Hours Above Limit' =
+			DIVIDE([Hours Above Limit], [Hours With Data])
+		formatString: 0.0%
+
+	/// Share of working hours (06:00 to 21:00 starts) over the selected limit.
+	measure '% Working Hours Above Limit' =
+			CALCULATE(
+				[% Hours Above Limit],
+				KEEPFILTERS('Hour'[Is Working Hour] = TRUE())
+			)
+		formatString: 0.0%
+
+	/// Working hour with the lowest average PM2.5. A tie goes to the earlier hour.
+	measure 'Cleanest Hour Number' =
+			VAR WorkingHours =
+				CALCULATETABLE(
+					VALUES('Hour'[Hour]),
+					KEEPFILTERS('Hour'[Is Working Hour] = TRUE())
+				)
+			VAR HourAverages =
+				FILTER(
+					ADDCOLUMNS(WorkingHours, "@PM25", [Average PM2.5]),
+					NOT ISBLANK([@PM25])
+				)
+			VAR Cleanest =
+				TOPN(1, HourAverages, [@PM25], ASC, 'Hour'[Hour], ASC)
+			RETURN
+				MAXX(Cleanest, 'Hour'[Hour])
+		formatString: 0
+		isHidden
+
+	/// Working hour with the highest average PM2.5. A tie goes to the earlier hour.
+	measure 'Worst Hour Number' =
+			VAR WorkingHours =
+				CALCULATETABLE(
+					VALUES('Hour'[Hour]),
+					KEEPFILTERS('Hour'[Is Working Hour] = TRUE())
+				)
+			VAR HourAverages =
+				FILTER(
+					ADDCOLUMNS(WorkingHours, "@PM25", [Average PM2.5]),
+					NOT ISBLANK([@PM25])
+				)
+			VAR Worst =
+				TOPN(1, HourAverages, [@PM25], DESC, 'Hour'[Hour], ASC)
+			RETURN
+				MAXX(Worst, 'Hour'[Hour])
+		formatString: 0
+		isHidden
+
+	/// The cleanest hour as text, such as 15:00. Blank unless one city is in view, because an hour averaged over cities would mislead.
+	measure 'Cleanest Hour' =
+			VAR HourNumber = [Cleanest Hour Number]
+			RETURN
+				IF(
+					HASONEVALUE(City[City]) && NOT ISBLANK(HourNumber),
+					FORMAT(HourNumber, "00") & ":00"
+				)
+
+	/// Average PM2.5 in the cleanest working hour.
+	measure 'PM2.5 at Cleanest Hour' =
+			VAR HourNumber = [Cleanest Hour Number]
+			RETURN
+				IF(
+					HASONEVALUE(City[City]),
+					CALCULATE([Average PM2.5], 'Hour'[Hour] = HourNumber)
+				)
+		formatString: 0.0
+
+	/// The worst hour as text, such as 15:00. Blank unless one city is in view, because an hour averaged over cities would mislead.
+	measure 'Worst Hour' =
+			VAR HourNumber = [Worst Hour Number]
+			RETURN
+				IF(
+					HASONEVALUE(City[City]) && NOT ISBLANK(HourNumber),
+					FORMAT(HourNumber, "00") & ":00"
+				)
+
+	/// Average PM2.5 in the worst working hour.
+	measure 'PM2.5 at Worst Hour' =
+			VAR HourNumber = [Worst Hour Number]
+			RETURN
+				IF(
+					HASONEVALUE(City[City]),
+					CALCULATE([Average PM2.5], 'Hour'[Hour] = HourNumber)
+				)
+		formatString: 0.0
+
+	/// How much lower PM2.5 is in the cleanest working hour than in the worst one.
+	measure 'Drop From Worst To Cleanest' =
+			DIVIDE(
+				[PM2.5 at Worst Hour] - [PM2.5 at Cleanest Hour],
+				[PM2.5 at Worst Hour]
+			)
+		formatString: 0%
+
+	/// City-hours that should exist for the dates, hours and cities in view.
+	measure 'Expected Hours' =
+			COUNTROWS('Date') * COUNTROWS('Hour') * COUNTROWS(City)
+		formatString: #,0
+
+	/// Hours received from the API as a share of the hours expected.
+	measure 'Data Completeness' =
+			DIVIDE([Hours With Data], [Expected Hours])
+		formatString: 0.0%
+
+	/// One-sentence answer for the city page.
+	measure 'City Summary' =
+			IF(
+				HASONEVALUE(City[City]),
+				"In " & SELECTEDVALUE(City[City]) & ", schedule outdoor work around " & [Cleanest Hour]
+					& " (" & FORMAT([PM2.5 at Cleanest Hour], "0") & " µg/m³ on average) and avoid "
+					& [Worst Hour] & " (" & FORMAT([PM2.5 at Worst Hour], "0") & " µg/m³).",
+				"Pick one city to see its cleanest and worst working hours."
+			)
+
+	/// Cell colour for the heatmap. Darker means more PM2.5. The steps follow India's air quality index bands.
+	measure 'Heatmap Colour' =
+			VAR Value = [Average PM2.5]
+			RETURN
+				SWITCH(
+					TRUE(),
+					ISBLANK(Value), BLANK(),
+					Value <= 30, "#EAF3FE",
+					Value <= 60, "#B6D5F8",
+					Value <= 90, "#6AABF1",
+					Value <= 120, "#2370CD",
+					"#0E3D7E"
+				)
+		isHidden
+
+	/// White text on the two darkest steps, near-black on the rest.
+	measure 'Heatmap Text Colour' =
+			IF([Average PM2.5] > 90, "#FFFFFF", "#191919")
+		isHidden
+
+	column Placeholder
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition Measures = m
+		mode: import
+		source =
+				#table(type table [Placeholder = text], {})

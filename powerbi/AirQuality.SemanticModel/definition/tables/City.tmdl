@@ -1,0 +1,46 @@
+/// One row per city. The coordinates are sent to the API.
+table City
+
+	column 'City ID'
+		dataType: int64
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: City ID
+
+	column City
+		dataType: string
+		summarizeBy: none
+		sourceColumn: City
+
+	column State
+		dataType: string
+		summarizeBy: none
+		sourceColumn: State
+
+	column Latitude
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Latitude
+
+	column Longitude
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Longitude
+
+	partition City = m
+		mode: import
+		source =
+				#table(
+					type table [City ID = Int64.Type, City = text, State = text, Latitude = number, Longitude = number],
+					{
+						{1, "Delhi", "Delhi", 28.61, 77.21},
+						{2, "Mumbai", "Maharashtra", 19.08, 72.88},
+						{3, "Bengaluru", "Karnataka", 12.97, 77.59},
+						{4, "Kolkata", "West Bengal", 22.57, 88.36},
+						{5, "Chennai", "Tamil Nadu", 13.08, 80.27},
+						{6, "Hyderabad", "Telangana", 17.39, 78.49}
+					}
+				)
