@@ -132,15 +132,23 @@ table 'Key Measures'
 			DIVIDE([Hours With Data], [Expected Hours])
 		formatString: 0.0%
 
-	/// One-sentence answer for the city page.
+	/// One-sentence answer for the city page. A gap under 5 µg/m³ is reported as no real difference. The 5 is a judgement, not a standard.
 	measure 'City Summary' =
-			IF(
-				HASONEVALUE(City[City]),
-				"In " & SELECTEDVALUE(City[City]) & ", schedule outdoor work around " & [Cleanest Hour]
-					& " (" & FORMAT([PM2.5 at Cleanest Hour], "0") & " µg/m³ on average) and avoid "
-					& [Worst Hour] & " (" & FORMAT([PM2.5 at Worst Hour], "0") & " µg/m³).",
-				"Pick one city to see its cleanest and worst working hours."
-			)
+			VAR CityName = SELECTEDVALUE(City[City])
+			VAR LowestValue = [PM2.5 at Cleanest Hour]
+			VAR HighestValue = [PM2.5 at Worst Hour]
+			RETURN
+				SWITCH(
+					TRUE(),
+					NOT HASONEVALUE(City[City]), "Pick one city to see its cleanest and worst working hours.",
+					ISBLANK(LowestValue), "No data for this selection.",
+					HighestValue - LowestValue < 5,
+						CityName & ": timing makes little difference. Working hours average "
+							& FORMAT(LowestValue, "0") & " to " & FORMAT(HighestValue, "0") & " µg/m³.",
+					CityName & ": PM2.5 is lowest around " & [Cleanest Hour] & " (" & FORMAT(LowestValue, "0")
+						& " µg/m³) and highest around " & [Worst Hour] & " (" & FORMAT(HighestValue, "0") & " µg/m³)."
+						& IF(LowestValue > [Selected Limit], " Even " & [Cleanest Hour] & " is above the limit.")
+				)
 
 	/// Cell colour for the heatmap. Darker means more PM2.5. The steps follow India's air quality index bands.
 	measure 'Heatmap Colour' =

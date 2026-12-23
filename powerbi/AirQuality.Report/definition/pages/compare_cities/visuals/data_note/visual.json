@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Source: Open-Meteo air quality API, using the CAMS global model. Values are modelled estimates, not station readings. The model has a 3-hour step, so treat an hour as the middle of a 3-hour window.",
+                    "value": "Source: Open-Meteo air quality API, using the CAMS global model. Values are modelled estimates, not station readings, with a 3-hour step. Part of the rise at 17:00 seems to come from a change of forecast run.",
                     "textStyle": {
                       "fontSize": "8pt",
                       "color": "#666666"
