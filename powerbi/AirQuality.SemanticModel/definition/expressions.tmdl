@@ -1,9 +1,3 @@
-/// Where the rows come from. "API" calls Open-Meteo. "Snapshot" reads the CSV in the data folder.
-expression DataSource = "API" meta [IsParameterQuery=true, List={"API", "Snapshot"}, DefaultValue="API", Type="Text", IsParameterQueryRequired=true]
-
-/// Full path to data\air_quality_hourly.csv on this computer. Only used when DataSource is "Snapshot".
-expression SnapshotFile = "C:\air-quality-power-bi\data\air_quality_hourly.csv" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
-
 /// First day to load.
 expression StartDate = #date(2025, 12, 1) meta [IsParameterQuery=true, Type="Date", IsParameterQueryRequired=true]
 
@@ -55,12 +49,3 @@ expression ApiRows =
 			Expanded = Table.ExpandTableColumn(Small, "Rows", {"Timestamp", "PM2.5", "PM10"})
 		in
 			Expanded
-
-/// The same columns from the saved CSV, for working offline.
-expression SnapshotRows =
-		let
-			Csv = Csv.Document(File.Contents(SnapshotFile), [Delimiter = ",", Encoding = 65001]),
-			Headers = Table.PromoteHeaders(Csv, [PromoteAllScalars = true]),
-			Renamed = Table.RenameColumns(Headers, {{"city_id", "City ID"}, {"timestamp", "Timestamp"}, {"pm2_5", "PM2.5"}, {"pm10", "PM10"}})
-		in
-			Renamed

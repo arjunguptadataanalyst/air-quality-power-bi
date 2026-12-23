@@ -1,4 +1,4 @@
-"""Download the hourly snapshot that the tests and the report's offline mode use.
+"""Download the hourly snapshot that the tests and the pandas figures use.
 
 Run: python python/download_snapshot.py
 """

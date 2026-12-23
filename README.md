@@ -6,7 +6,7 @@ A Power BI report that calls a public API and shows which working hours have the
 
 *This chart is drawn in Python from the saved data. It is not a screenshot of the Power BI report.*
 
-> **Status:** the report files pass Microsoft's schemas and the model loads in Microsoft's Tabular Object Model library. The first attempt to open it in Power BI Desktop failed on a reserved table name, which is now fixed. Its look and its DAX results are still to be checked against the table below.
+> **Status:** the report files pass Microsoft's schemas and the model loads in Microsoft's Tabular Object Model library. It opens in Power BI Desktop. Its DAX results are still to be checked against the table below.
 
 ## Findings, December 2025 to November 2026
 
@@ -34,14 +34,14 @@ You need [Power BI Desktop](https://www.microsoft.com/power-platform/products/po
 2. Select **Refresh**. If asked, choose **Anonymous** access for `air-quality-api.open-meteo.com`. No API key is needed.
 3. Compare the city table with [data/expected_kpis.csv](data/expected_kpis.csv).
 
-To work offline, go to **Transform data > Edit parameters**, set `DataSource` to `Snapshot` and `SnapshotFile` to the full path of `data/air_quality_hourly.csv`. To load other dates, change `StartDate` and `EndDate`.
+To load other dates, go to **Transform data > Edit parameters** and change `StartDate` and `EndDate`. The figures will then differ from `expected_kpis.csv`.
 
 ## How it works
 
 ```
-Open-Meteo API ── GetCityHours (once per city) ── ApiRows ──┐
-                                                            ├── Air Quality ── DAX measures ── 2 report pages
-data/air_quality_hourly.csv ─────────────────── SnapshotRows┘
+Open-Meteo API ─┬─ GetCityHours (once per city) ── Air Quality ── DAX measures ── 2 report pages
+                │                                                                  │ compare
+                └─ data/air_quality_hourly.csv ── kpis.py ── expected_kpis.csv ────┘
 ```
 
 The model is a star schema. `Air Quality` has one row per city per hour and links to `City`, `Date` and `Hour`. `Limit` has no relationships: it only feeds the PM2.5 limit slicer.

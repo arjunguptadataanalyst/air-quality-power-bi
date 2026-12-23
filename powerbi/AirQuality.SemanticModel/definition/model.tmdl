@@ -8,7 +8,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["DataSource","SnapshotFile","StartDate","EndDate","GetCityHours","ApiRows","SnapshotRows","City","Date","Hour","Limit","Air Quality"]
+annotation PBI_QueryOrder = ["StartDate","EndDate","GetCityHours","ApiRows","City","Date","Hour","Limit","Air Quality"]
 
 ref table 'Air Quality'
 ref table City

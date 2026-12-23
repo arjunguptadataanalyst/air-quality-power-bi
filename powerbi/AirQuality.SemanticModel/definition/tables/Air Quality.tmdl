@@ -38,8 +38,7 @@ table 'Air Quality'
 		mode: import
 		source =
 				let
-					// Power Query only runs the query that is chosen here.
-					Source = if DataSource = "API" then ApiRows else SnapshotRows,
+					Source = ApiRows,
 					// A timestamp looks like 2025-12-01T06:00. Split it into a date and an hour.
 					AddDate = Table.AddColumn(Source, "Date", each Date.FromText(Text.Start([Timestamp], 10), [Format = "yyyy-MM-dd", Culture = "en-US"]), type date),
 					AddHour = Table.AddColumn(AddDate, "Hour", each Number.FromText(Text.Middle([Timestamp], 11, 2)), Int64.Type),
