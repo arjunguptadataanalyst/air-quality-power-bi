@@ -22,6 +22,8 @@ expression GetCityHours =
 						end_date = Date.ToText(EndDate, [Format = "yyyy-MM-dd", Culture = "en-US"]),
 						timezone = "Asia/Kolkata"
 					],
+					// Ask for gzip. Left to choose, the API replies with a form of deflate that Power Query cannot unpack.
+					Headers = [#"Accept-Encoding" = "gzip"],
 					ManualStatusHandling = {400}
 				]
 			),
