@@ -6,7 +6,11 @@ A Power BI report that calls a public API and shows which working hours have the
 
 *This chart is drawn in Python from the saved data. It is not a screenshot of the Power BI report.*
 
-> **Status:** the report files pass Microsoft's schemas and the model loads in Microsoft's Tabular Object Model library. It opens in Power BI Desktop. Its DAX results are still to be checked against the table below.
+> **Status:** checked in Power BI Desktop (December 2026 release) on 23 December 2026. After a refresh from the API, every figure in the city table matched the Python results below, and so did a second check with the limit at 90 and the month set to August 2026.
+
+![The Compare cities page in Power BI Desktop, with a bar chart, six small line charts and a table of the best and worst hour in each city.](docs/report-compare-cities.png)
+
+*The Compare cities page in Power BI Desktop.*
 
 ## Findings, December 2025 to November 2026
 
@@ -62,7 +66,7 @@ pip install -r requirements.txt
 python -m pytest
 ```
 
-The tests check that every city has every hour exactly once, that the pandas figures match hand-worked examples, and that every field used in a chart or a measure exists in the model. They can't run DAX, which is why step 3 above matters.
+The tests check that every city has every hour exactly once, that the pandas figures match hand-worked examples, and that every field used in a chart or a measure exists in the model. They can't run DAX, so the DAX results were compared by eye in Power BI Desktop.
 
 ## Limits
 

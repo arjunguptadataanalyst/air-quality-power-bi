@@ -67,3 +67,12 @@ def test_no_table_uses_the_reserved_name_measures():
     # Power BI Desktop refuses to open a model with a table called "Measures".
     fields, _ = read_model()
     assert "measures" not in {table.lower() for table in fields}
+
+
+def test_table_columns_are_not_marked_active():
+    # "active" marks a drill level. In a table visual it hides every other column.
+    for path in REPORT.glob("pages/*/visuals/*/visual.json"):
+        visual = json.loads(path.read_text(encoding="utf-8"))["visual"]
+        if visual["visualType"] == "tableEx":
+            columns = visual["query"]["queryState"]["Values"]["projections"]
+            assert not any(column.get("active") for column in columns), path.parent.name

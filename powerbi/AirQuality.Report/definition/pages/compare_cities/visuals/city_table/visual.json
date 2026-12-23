@@ -3,9 +3,9 @@
   "name": "city_table",
   "position": {
     "x": 16,
-    "y": 446,
+    "y": 436,
     "z": 6000,
-    "height": 224,
+    "height": 234,
     "width": 1248,
     "tabOrder": 6000
   },
@@ -27,8 +27,7 @@
                 }
               },
               "queryRef": "City.City",
-              "nativeQueryRef": "City",
-              "active": true
+              "nativeQueryRef": "City"
             },
             {
               "field": {
@@ -184,7 +183,7 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "3D"
+                  "Value": "2D"
                 }
               }
             }
