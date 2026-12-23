@@ -9,8 +9,9 @@ Claude, an AI assistant, drafted the first version of this project: the Power Qu
 | The report could also read the saved CSV through a file path | Power BI asked for a privacy level for the whole C: drive, even when only the API was in use. Arjun found this on the first refresh | Removed the file route. The CSV is now only for the Python checks |
 | Slicers were 62 pixels high | Microsoft's report checker warned that their headers could be cut off | Raised to 76 pixels |
 | The measures table was called `Measures` | Power BI Desktop refused to open the report, because that name is reserved. The library and schema checks had not caught it. Arjun found it by opening the file | Renamed to `Key Measures`, with a test for the reserved name |
-| The summary sentence told readers to avoid the "worst" hour in every city | In Chennai the best and worst hours differ by 3 µg/m³, and part of the evening rise seems to come from the source model | Neutral wording, with a line for gaps under 5 µg/m³ and a note when even the cleanest hour is above the limit |
+| The API call let the server choose the compression | The refresh failed with "Found invalid data while decoding". Open-Meteo replies with zlib-wrapped deflate, which Power Query can't unpack. Arjun reported the error; a test call showed the cause | Ask for gzip in the request, as [Chris Webb describes](https://blog.crossjoin.co.uk/2023/02/05/the-block-length-does-not-match-with-its-complement-error-in-power-query-in-power-bi-and-excel/) |
 | Chart headline said "early afternoon" is cleanest | The data says 15:00 | Headline now names the hour |
+| The summary sentence told readers to avoid the "worst" hour in every city | In Chennai the best and worst hours differ by 3 µg/m³, and part of the evening rise seems to come from the source model | Neutral wording, with a line for gaps under 5 µg/m³ and a note when even the cleanest hour is above the limit |
 
 ## How it was checked
 
